@@ -1,0 +1,4 @@
+{"livro": "Must Learn KQL na prática", "subtitulo": "Kusto Query Language do zero à primeira regra de detecção, com conferidor automático",
+ "lema": "As 21 partes da série Must Learn KQL (Rod Trent) viradas em 10 capítulos práticos: você escreve cada consulta no seu cluster gratuito Kusto.Free, e um conferidor compara o resultado com o gabarito na hora.",
+ "pasta": "kql_must_learn", "pdf": "Fonte: série Must Learn KQL e conjunto de dados de Rod Trent (github.com/rod-trent/MustLearnKQL, licença MIT)",
+ "pkg_praticar": "praticar", "pkg_resolvidos": "resolvidos", "desafios": [], "extra_html": ""}

@@ -1,0 +1,6 @@
+{
+  "cluster": "https://kvc-SEU-CLUSTER.regiao.kusto.windows.net",
+  "banco": "MustLearnKQL",
+  "autoridade": "ID-DO-LOCATARIO-DO-SEU-DIRETORIO",
+  "cliente_app": "azure-cli"
+}

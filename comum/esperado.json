@@ -1,0 +1,286 @@
+{
+ "1.3": {
+  "consulta": "SecurityEvent\n| count",
+  "ordem": false
+ },
+ "1.4": {
+  "consulta": "SigninLogs\n| getschema\n| project ColumnName, ColumnType",
+  "ordem": false
+ },
+ "1.5": {
+  "consulta": "Heartbeat\n| summarize Inicio = min(TimeGenerated), Fim = max(TimeGenerated)",
+  "ordem": false
+ },
+ "1.6": {
+  "consulta": "Perf\n| where CounterName == \"% Processor Time\"\n| count",
+  "ordem": false
+ },
+ "2.1": {
+  "consulta": "search \"svc_backup\"\n| summarize Linhas = count() by $table",
+  "ordem": false
+ },
+ "2.2": {
+  "consulta": "SecurityEvent\n| where EventID == 4625\n| count",
+  "ordem": false
+ },
+ "2.3": {
+  "consulta": "SigninLogs\n| where ResultType != \"0\"\n| project TimeGenerated, UserPrincipalName, ResultType, IPAddress, Location",
+  "ordem": false
+ },
+ "2.4": {
+  "consulta": "SecurityEvent\n| where EventID == 4625 and Account in~ (\"ADMIN\", \"SVC_BACKUP\")\n| count",
+  "ordem": false
+ },
+ "2.5": {
+  "consulta": "SecurityEvent\n| where TimeGenerated between (datetime(2024-01-20) .. datetime(2024-01-20 23:59:59))\n| where Computer == \"SRV-DC01\"\n| count",
+  "ordem": false
+ },
+ "2.6": {
+  "consulta": "DeviceProcessEvents\n| where ProcessCommandLine has_any (\"bypass\", \"hidden\", \"sekurlsa\")\n| project TimeGenerated, DeviceName, AccountName, ProcessCommandLine",
+  "ordem": false
+ },
+ "2.7": {
+  "consulta": "EmailEvents\n| where SenderFromAddress endswith \".tk\"\n| project SenderFromAddress, RecipientEmailAddress, Subject, DeliveryAction",
+  "ordem": false
+ },
+ "2.8": {
+  "consulta": "SigninLogs\n| where UserPrincipalName contains \"silv\"\n| count",
+  "ordem": false
+ },
+ "2.9": {
+  "consulta": "SigninLogs\n| where ResultType == \"0\" and Location != \"BR\"\n| count",
+  "ordem": false
+ },
+ "3.1": {
+  "consulta": "SecurityEvent\n| summarize Total = count() by EventID",
+  "ordem": false
+ },
+ "3.2": {
+  "consulta": "SecurityEvent\n| where EventID == 4625\n| summarize Falhas = count() by Account, Computer\n| where Falhas >= 5",
+  "ordem": false
+ },
+ "3.3": {
+  "consulta": "SigninLogs\n| summarize Usuarios = dcount(UserPrincipalName), Paises = dcount(Location)",
+  "ordem": false
+ },
+ "3.4": {
+  "consulta": "SigninLogs\n| summarize Sucesso = countif(ResultType == \"0\"), Falha = countif(ResultType != \"0\") by UserPrincipalName\n| where Falha > 0",
+  "ordem": false
+ },
+ "3.5": {
+  "consulta": "Heartbeat\n| summarize arg_max(TimeGenerated, OSName) by Computer\n| project Computer, UltimoSinal = TimeGenerated, OSName",
+  "ordem": false
+ },
+ "3.6": {
+  "consulta": "Perf\n| where CounterName == \"% Processor Time\"\n| summarize Media = round(avg(CounterValue), 1), P95 = round(percentile(CounterValue, 95), 1),\n            Maximo = max(CounterValue) by Computer",
+  "ordem": false
+ },
+ "3.7": {
+  "consulta": "SigninLogs\n| summarize Paises = make_set(Location) by UserPrincipalName\n| where array_length(Paises) > 1",
+  "ordem": false
+ },
+ "3.8": {
+  "consulta": "Usage\n| where IsBillable == true\n| summarize MB = round(sum(Quantity), 1) by DataType",
+  "ordem": false
+ },
+ "4.1": {
+  "consulta": "SecurityEvent\n| where EventID == 4624\n| summarize Logons = count() by Dia = bin(TimeGenerated, 1d)\n| order by Dia asc",
+  "ordem": true
+ },
+ "4.3": {
+  "consulta": "SecurityEvent\n| where EventID == 4625\n| summarize Falhas = count() by Hora = bin(TimeGenerated, 1h)\n| top 2 by Falhas",
+  "ordem": true
+ },
+ "4.4": {
+  "consulta": "Perf\n| where TimeGenerated between (datetime(2024-01-15) .. datetime(2024-01-15 23:59:59))\n| where Computer == \"SRV-SQL01\" and CounterName == \"% Processor Time\"\n| summarize Media = round(avg(CounterValue), 1) by Hora = bin(TimeGenerated, 1h)\n| order by Hora asc",
+  "ordem": true
+ },
+ "4.6": {
+  "consulta": "Heartbeat\n| summarize UltimoSinal = max(TimeGenerated) by Computer\n| where UltimoSinal < datetime(2024-01-30)",
+  "ordem": false
+ },
+ "4.7": {
+  "consulta": "SecurityEvent\n| where EventID == 4624\n| where dayofweek(TimeGenerated) in (0d, 6d)\n| summarize LogonsFimDeSemana = count() by Account",
+  "ordem": false
+ },
+ "4.8": {
+  "consulta": "SigninLogs\n| where TimeGenerated >= datetime(2024-01-25)\n| summarize Logins = count() by Dia = format_datetime(TimeGenerated, \"yyyy-MM-dd\")",
+  "ordem": false
+ },
+ "5.1": {
+  "consulta": "Perf\n| where CounterName == \"Free Megabytes\"\n| extend LivreGB = round(CounterValue / 1024, 1)\n| summarize MinimoGB = min(LivreGB) by Computer",
+  "ordem": false
+ },
+ "5.2": {
+  "consulta": "SecurityEvent\n| distinct Computer",
+  "ordem": false
+ },
+ "5.3": {
+  "consulta": "SecurityEvent\n| extend Resultado = case(EventID == 4624, \"sucesso\", EventID == 4625, \"falha\", \"outro\")\n| summarize Eventos = count() by Resultado",
+  "ordem": false
+ },
+ "5.4": {
+  "consulta": "SigninLogs\n| extend Cidade = tostring(LocationDetails.city)\n| where isnotempty(Cidade)\n| summarize Logins = count() by Cidade",
+  "ordem": false
+ },
+ "5.5": {
+  "consulta": "SigninLogs\n| where Location != \"BR\"\n| project Usuario = UserPrincipalName, IP = IPAddress\n| distinct Usuario, IP",
+  "ordem": false
+ },
+ "5.6": {
+  "consulta": "DeviceFileEvents\n| extend Extensao = tostring(split(FileName, \".\")[-1])\n| project FileName, Extensao, DeviceName",
+  "ordem": false
+ },
+ "5.7": {
+  "consulta": "EmailAttachmentInfo\n| where FileName matches regex @\"\\.\\w+\\.(exe|scr|js)$\"\n| project FileName, SenderFromAddress, RecipientEmailAddress",
+  "ordem": false
+ },
+ "5.8": {
+  "consulta": "DeviceProcessEvents\n| extend Tamanho = strlen(ProcessCommandLine)\n| where Tamanho > 60\n| project DeviceName, FileName, Tamanho",
+  "ordem": false
+ },
+ "6.1": {
+  "consulta": "Perf\n| where CounterName == \"% Processor Time\"\n| top 5 by CounterValue desc\n| project TimeGenerated, Computer, CounterValue",
+  "ordem": true
+ },
+ "6.2": {
+  "consulta": "SigninLogs\n| summarize Logins = count() by UserPrincipalName\n| order by Logins desc, UserPrincipalName asc",
+  "ordem": true
+ },
+ "6.3": {
+  "consulta": "let limite = 10;\nlet janela = 1h;\nSecurityEvent\n| where EventID == 4625\n| summarize Falhas = count() by Account, IpAddress, bin(TimeGenerated, janela)\n| where Falhas >= limite",
+  "ordem": false
+ },
+ "6.4": {
+  "consulta": "let suspeitos = dynamic([\"45.155.205.233\", \"203.0.113.100\", \"203.0.113.88\"]);\nSigninLogs\n| where IPAddress in (suspeitos)\n| summarize Tentativas = count() by IPAddress",
+  "ordem": false
+ },
+ "6.5": {
+  "consulta": "let contas_com_falha = SecurityEvent\n    | where EventID == 4625\n    | distinct Account;\nSecurityEvent\n| where EventID == 4624 and Account in (contas_com_falha)\n| summarize Sucessos = count() by Account",
+  "ordem": false
+ },
+ "6.6": {
+  "consulta": "let NoExpediente = (t: datetime) { hourofday(t) between (8 .. 18) };\nSecurityEvent\n| where EventID == 4624\n| where not(NoExpediente(TimeGenerated))\n| summarize ForaDoExpediente = count() by Account",
+  "ordem": false
+ },
+ "6.7": {
+  "consulta": "let vip = datatable(Usuario: string, Cargo: string)\n    [\"ana.silva@company.com\", \"Diretora\",\n     \"admin@company.com\", \"TI\"];\nSigninLogs\n| where UserPrincipalName in ((vip | project Usuario)) and Location != \"BR\"\n| project TimeGenerated, UserPrincipalName, Location, IPAddress",
+  "ordem": false
+ },
+ "6.8": {
+  "consulta": "let agora = datetime(2024-01-31 23:59:59);\nSigninLogs\n| where TimeGenerated > agora - 7d\n| where ResultType != \"0\"\n| summarize Falhas = count() by UserPrincipalName",
+  "ordem": false
+ },
+ "7.1": {
+  "consulta": "union SecurityEvent, SigninLogs\n| summarize Linhas = count() by Type",
+  "ordem": false
+ },
+ "7.2": {
+  "consulta": "union withsource=Tabela Device*\n| summarize Linhas = count() by Tabela",
+  "ordem": false
+ },
+ "7.3": {
+  "consulta": "EmailEvents\n| join kind=inner (EmailUrlInfo) on NetworkMessageId\n| project Subject, RecipientEmailAddress, Url, DeliveryAction",
+  "ordem": false
+ },
+ "7.4": {
+  "consulta": "Heartbeat\n| distinct Computer\n| join kind=leftanti (SecurityEvent | distinct Computer) on Computer",
+  "ordem": false
+ },
+ "7.5": {
+  "consulta": "Heartbeat\n| distinct Computer\n| join kind=leftouter (UpdateSummary | project Computer, CriticalUpdatesMissing, SecurityUpdatesMissing) on Computer\n| where isnotnull(CriticalUpdatesMissing)\n| project Computer, CriticalUpdatesMissing, SecurityUpdatesMissing",
+  "ordem": false
+ },
+ "7.6": {
+  "consulta": "let falhas = SecurityEvent\n    | where EventID == 4625\n    | summarize Falhas = count(), UltimaFalha = max(TimeGenerated) by Account, IpAddress\n    | where Falhas >= 10;\nlet sucessos = SecurityEvent\n    | where EventID == 4624\n    | summarize PrimeiroSucessoDepois = min(TimeGenerated) by Account, IpAddress;\nfalhas\n| join kind=inner (sucessos) on Account, IpAddress\n| where PrimeiroSucessoDepois > UltimaFalha\n| project Account, IpAddress, Falhas, UltimaFalha, PrimeiroSucessoDepois",
+  "ordem": false
+ },
+ "7.7": {
+  "consulta": "SecurityAlert\n| join kind=inner (SecurityEvent) on $left.CompromisedEntity == $right.Computer\n| summarize Eventos = count() by AlertName, CompromisedEntity",
+  "ordem": false
+ },
+ "8.1": {
+  "consulta": "SecurityEvent\n| where TimeGenerated between (datetime(2024-01-20) .. datetime(2024-01-21))\n| where EventID == 4625\n| summarize Falhas = count() by Account, Computer, IpAddress, bin(TimeGenerated, 15m)\n| where Falhas >= 20",
+  "ordem": false
+ },
+ "8.2": {
+  "consulta": "SigninLogs\n| where ResultType == \"50126\"\n| summarize Contas = dcount(UserPrincipalName), Tentativas = count() by IPAddress, bin(TimeGenerated, 1h)\n| where Contas >= 10",
+  "ordem": false
+ },
+ "8.3": {
+  "consulta": "SigninLogs\n| where ResultType == \"0\"\n| extend Lat = toreal(LocationDetails.geoCoordinates.latitude), Lon = toreal(LocationDetails.geoCoordinates.longitude)\n| where isnotnull(Lat) and isnotnull(Lon)\n| order by UserPrincipalName asc, TimeGenerated asc\n| extend LatAnt = prev(Lat), LonAnt = prev(Lon), TempoAnt = prev(TimeGenerated), PaisAnt = prev(Location),\n         UsuarioAnt = prev(UserPrincipalName)\n| where UserPrincipalName == UsuarioAnt\n| extend Km = round(geo_distance_2points(Lon, Lat, LonAnt, LatAnt) / 1000, 0), Horas = (TimeGenerated - TempoAnt) / 1h\n| where Horas > 0 and Km / Horas > 900\n| project UserPrincipalName, TempoAnt, PaisAnt, TimeGenerated, Location, Km, Horas",
+  "ordem": false
+ },
+ "8.5": {
+  "consulta": "DeteccaoForcaBruta(datetime(2024-01-01), datetime(2024-02-01), 3)",
+  "ordem": false
+ },
+ "8.8": {
+  "consulta": "DeteccaoForcaBruta(datetime(2024-01-01), datetime(2024-02-01), 3)\n| extend AlertName = \"Força bruta\",\n         Severidade = iff(Falhas >= 30, \"Alta\", \"Média\"),\n         Descricao = strcat(Falhas, \" falhas para \", Account, \" em \", Computer, \" vindas de \", IpAddress),\n         Entidades = bag_pack(\"conta\", Account, \"host\", Computer, \"ip\", IpAddress)\n| project Janela, AlertName, Severidade, Descricao, Entidades",
+  "ordem": false
+ },
+ "9.1": {
+  "consulta": "SecurityEvent\n| parse Activity with Codigo: int \" - \" Descricao: string\n| distinct Codigo, Descricao",
+  "ordem": false
+ },
+ "9.2": {
+  "consulta": "DeviceProcessEvents\n| extend Url = extract(@\"(https?://[^\\s'\\x22)]+)\", 1, ProcessCommandLine)\n| where isnotempty(Url)\n| project DeviceName, Url",
+  "ordem": false
+ },
+ "9.3": {
+  "consulta": "SecurityAlert\n| mv-expand Tatica = Tactics to typeof(string)\n| summarize Alertas = count() by Tatica",
+  "ordem": false
+ },
+ "9.4": {
+  "consulta": "SecurityEvent\n| where isnotempty(IpAddress)\n| extend Privado = ipv4_is_private(IpAddress)\n| summarize Eventos = count() by Privado",
+  "ordem": false
+ },
+ "9.5": {
+  "consulta": "Perf\n| where Computer == \"SRV-SQL01\" and CounterName == \"% Processor Time\"\n| make-series Media = avg(CounterValue) default = 0 on TimeGenerated from datetime(2024-01-01) to datetime(2024-02-01) step 1h\n| extend Anomalias = series_decompose_anomalies(Media, 3)\n| mv-expand TimeGenerated to typeof(datetime), Media to typeof(double), Anomalias to typeof(int)\n| where Anomalias == 1\n| project TimeGenerated, Media",
+  "ordem": false
+ },
+ "9.7": {
+  "consulta": "let falhas = materialize(SecurityEvent | where EventID == 4625);\nunion (falhas | summarize Valor = count() | extend Medida = \"falhas\"),\n      (falhas | summarize Valor = dcount(Account) | extend Medida = \"contas\")\n| project Medida, Valor",
+  "ordem": false
+ },
+ "9.8": {
+  "consulta": "SigninLogs\n| summarize Logins = count() by Location, UserPrincipalName\n| partition hint.strategy=native by Location (order by Logins desc, UserPrincipalName asc | take 2)",
+  "ordem": false
+ },
+ "10.1": {
+  "consulta": "SecurityAlert\n| project TimeGenerated, AlertName, AlertSeverity, CompromisedEntity, ProviderName\n| order by TimeGenerated asc",
+  "ordem": true
+ },
+ "10.2": {
+  "consulta": "EmailEvents\n| where ThreatTypes has \"Phish\" and DeliveryAction == \"Delivered\"\n| project TimeGenerated, SenderFromAddress, RecipientEmailAddress, Subject",
+  "ordem": false
+ },
+ "10.3": {
+  "consulta": "EmailAttachmentInfo\n| where FileType == \"Executable\"\n| project FileName, SenderFromAddress, RecipientEmailAddress, MalwareFilterVerdict",
+  "ordem": false
+ },
+ "10.4": {
+  "consulta": "DeviceProcessEvents\n| where DeviceName == \"WKS-WIN10-08\"\n| project TimeGenerated, InitiatingProcessFileName, FileName, ProcessCommandLine\n| order by TimeGenerated asc",
+  "ordem": true
+ },
+ "10.5": {
+  "consulta": "DeviceNetworkEvents\n| where InitiatingProcessFileName == \"malicious.exe\"\n| summarize Conexoes = count(), Primeira = min(TimeGenerated), Ultima = max(TimeGenerated) by RemoteIP, RemotePort",
+  "ordem": false
+ },
+ "10.6": {
+  "consulta": "DeviceRegistryEvents\n| where DeviceName == \"WKS-WIN10-08\" and RegistryKey contains @\"CurrentVersion\\\\Run\"\n| project TimeGenerated, RegistryKey, RegistryValueName, RegistryValueData",
+  "ordem": false
+ },
+ "10.7": {
+  "consulta": "DeviceNetworkEvents\n| where RemoteIP == \"203.0.113.25\"\n| distinct DeviceName",
+  "ordem": false
+ },
+ "10.8": {
+  "consulta": "DeviceProcessEvents\n| where ProcessCommandLine has \"sekurlsa\"\n| project TimeGenerated, DeviceName, AccountName, InitiatingProcessFileName",
+  "ordem": false
+ },
+ "10.9": {
+  "consulta": "union\n    (SecurityAlert | project TimeGenerated, Fonte = \"Alerta\", Entidade = CompromisedEntity, Evento = AlertName),\n    (EmailEvents | where ThreatTypes has \"Phish\" and DeliveryAction == \"Delivered\"\n        | project TimeGenerated, Fonte = \"E-mail\", Entidade = RecipientEmailAddress, Evento = Subject),\n    (DeviceProcessEvents | project TimeGenerated, Fonte = \"Processo\", Entidade = DeviceName,\n        Evento = strcat(InitiatingProcessFileName, \" -> \", FileName)),\n    (DeviceRegistryEvents | where DeviceName == \"WKS-WIN10-08\"\n        | project TimeGenerated, Fonte = \"Registro\", Entidade = DeviceName, Evento = RegistryValueName),\n    (SigninLogs | where ResultType != \"0\"\n        | project TimeGenerated, Fonte = \"Login\", Entidade = UserPrincipalName, Evento = strcat(\"falha de \", Location))\n| where TimeGenerated between (datetime(2024-01-15) .. datetime(2024-01-15 23:59:59))\n| order by TimeGenerated asc, Fonte asc, Entidade asc, Evento asc",
+  "ordem": true
+ }
+}

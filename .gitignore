@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+comum/config.json
+comum/.token_cache.bin*
+comum/*.lock
+relatorio_incidente.md
+praticar/relatorio_incidente.md
+resolvidos/relatorio_incidente.md

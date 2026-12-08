@@ -1,0 +1,8 @@
+pip
+ipykernel
+nbclient
+nbformat
+azure-kusto-data
+azure-identity
+pandas
+matplotlib
